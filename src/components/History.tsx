@@ -1,17 +1,24 @@
 import { useState } from "react";
 import { Search, ChevronDown, ChevronUp, Trash2, Download, Filter, HelpCircle } from "lucide-react";
+import { ScanRecord } from "./AppClient";
 
-export default function History({ records, onDeleteRecord, onClearHistory }) {
+interface HistoryProps {
+  records: ScanRecord[];
+  onDeleteRecord: (id: string) => void;
+  onClearHistory: () => void;
+}
+
+export default function History({ records, onDeleteRecord, onClearHistory }: HistoryProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSeverity, setSelectedSeverity] = useState("All");
   const [selectedCrop, setSelectedCrop] = useState("All");
-  const [expandedRows, setExpandedRows] = useState({});
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
   const severityFilters = ["All", "Healthy", "Low", "Medium", "High", "Critical"];
   const cropFilters = ["All", "Tomato", "Corn", "Grape", "Apple", "Potato", "General"];
 
   // Toggle row expansion
-  const toggleRow = (id) => {
+  const toggleRow = (id: string) => {
     setExpandedRows(prev => ({
       ...prev,
       [id]: !prev[id]
@@ -31,7 +38,7 @@ export default function History({ records, onDeleteRecord, onClearHistory }) {
     return matchesSearch && matchesSeverity && matchesCrop;
   });
 
-  const getSeverityClass = (severity) => {
+  const getSeverityClass = (severity: string) => {
     switch (severity.toLowerCase()) {
       case "healthy": return "badge-healthy";
       case "low": return "badge-low";
@@ -42,7 +49,7 @@ export default function History({ records, onDeleteRecord, onClearHistory }) {
   };
 
   // Highlight matched search terms
-  const highlightText = (text, query) => {
+  const highlightText = (text: string, query: string) => {
     if (!query.trim()) return text;
     const regex = new RegExp(`(${query.replace(/[-\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi');
     const parts = text.split(regex);
@@ -317,7 +324,7 @@ export default function History({ records, onDeleteRecord, onClearHistory }) {
             </div>
             
             <div className="table-footer-summary">
-              Showing {filteredRecords.length} of {records.length} saved diagnoses. All records are saved automatically in your browser's local storage.
+              Showing {filteredRecords.length} of {records.length} saved diagnoses. All records are saved automatically in your browser&apos;s local storage.
             </div>
           </div>
         )}

@@ -1,16 +1,25 @@
-import { useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Upload, RefreshCw, ShieldCheck } from "lucide-react";
 import { demoScans } from "../data/cropData";
+import { ScanRecord } from "./AppClient";
 
-export default function Analyzer({ onAddRecord }) {
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [scanning, setScanning] = useState(false);
-  const [scanProgress, setScanProgress] = useState(0);
-  const [result, setResult] = useState(null);
-  const fileInputRef = useRef(null);
+interface AnalyzerProps {
+  onAddRecord: (record: Omit<ScanRecord, "id">) => void;
+}
+
+interface DemoImages {
+  [key: string]: string;
+}
+
+export default function Analyzer({ onAddRecord }: AnalyzerProps) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [scanning, setScanning] = useState<boolean>(false);
+  const [scanProgress, setScanProgress] = useState<number>(0);
+  const [result, setResult] = useState<ScanRecord | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Demo scan images mapping
-  const demoImages = {
+  const demoImages: DemoImages = {
     "tomato-blight": "/src/assets/tomato_late_blight.png",
     "corn-rust": "/src/assets/corn_common_rust.png",
     "grape-mildew": "/src/assets/grape_powdery_mildew.png",
@@ -19,7 +28,7 @@ export default function Analyzer({ onAddRecord }) {
     "healthy-leaf": "/src/assets/healthy_green_leaf.png"
   };
 
-  const startScan = (scanProfile, isDemo = false, imageSrc = null) => {
+  const startScan = (scanProfile: Omit<ScanRecord, "timestamp">, isDemo: boolean = false, imageSrc: string | null = null) => {
     setScanning(true);
     setScanProgress(0);
     setResult(null);
@@ -51,8 +60,8 @@ export default function Analyzer({ onAddRecord }) {
     }, 120);
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
@@ -64,13 +73,13 @@ export default function Analyzer({ onAddRecord }) {
     }
   };
 
-  const handleDragOver = (e) => {
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    const file = e.dataTransfer.files[0];
+    const file = e.dataTransfer.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
@@ -83,10 +92,10 @@ export default function Analyzer({ onAddRecord }) {
   };
 
   const triggerUpload = () => {
-    fileInputRef.current.click();
+    fileInputRef.current?.click();
   };
 
-  const getSeverityClass = (severity) => {
+  const getSeverityClass = (severity: string) => {
     switch (severity.toLowerCase()) {
       case "healthy":
         return "badge-healthy";

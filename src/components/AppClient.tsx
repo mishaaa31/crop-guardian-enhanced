@@ -1,14 +1,38 @@
+'use client';
+
 import { useState } from "react";
 import { Leaf, LayoutDashboard, SearchCode, MessageSquare, Calendar as CalendarIcon, History as HistoryIcon, Sun, HelpCircle } from "lucide-react";
-import Dashboard from "./components/Dashboard";
-import Analyzer from "./components/Analyzer";
-import Assistant from "./components/Assistant";
-import Calendar from "./components/Calendar";
-import History from "./components/History";
-import { demoScans } from "./data/cropData";
+import Dashboard from "./Dashboard";
+import Analyzer from "./Analyzer";
+import Assistant from "./Assistant";
+import Calendar from "./Calendar";
+import History from "./History";
+import { demoScans } from "../data/cropData";
+
+// Define TypeScript Interfaces
+export interface Treatment {
+  name: string;
+  description: string;
+  urgency: string;
+}
+
+export interface ScanRecord {
+  id: string;
+  name: string;
+  emoji: string;
+  cropType: string;
+  cropEmoji: string;
+  diseaseName: string;
+  diseaseScientific: string;
+  confidence: number;
+  severity: string;
+  description: string;
+  treatments: Treatment[];
+  timestamp: string;
+}
 
 // Initial mock records to pre-populate the UI on first load
-const initialMockRecords = [
+const initialMockRecords: ScanRecord[] = [
   {
     ...demoScans[0], // Tomato Late Blight
     id: "mock-1",
@@ -29,9 +53,9 @@ const initialMockRecords = [
   }
 ];
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState("dashboard");
-  const [records, setRecords] = useState(() => {
+export default function AppClient() {
+  const [activeTab, setActiveTab] = useState<string>("dashboard");
+  const [records, setRecords] = useState<ScanRecord[]>(() => {
     const saved = localStorage.getItem("greenguard_records");
     if (saved) {
       try {
@@ -44,24 +68,24 @@ export default function App() {
       return initialMockRecords;
     }
   });
-  const [theme, setTheme] = useState(() => {
+  const [theme, setTheme] = useState<string>(() => {
     return localStorage.getItem("greenguard_theme") || "emerald";
   });
-  const [greeting] = useState(() => {
+  const [greeting] = useState<string>(() => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good Morning";
     if (hour < 17) return "Good Afternoon";
     return "Good Evening";
   });
 
-  const handleThemeChange = (newTheme) => {
+  const handleThemeChange = (newTheme: string) => {
     setTheme(newTheme);
     localStorage.setItem("greenguard_theme", newTheme);
   };
 
   // Add record
-  const handleAddRecord = (record) => {
-    const newRecord = {
+  const handleAddRecord = (record: Omit<ScanRecord, "id">) => {
+    const newRecord: ScanRecord = {
       ...record,
       id: `scan-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
     };
@@ -73,7 +97,7 @@ export default function App() {
   };
 
   // Delete record
-  const handleDeleteRecord = (id) => {
+  const handleDeleteRecord = (id: string) => {
     setRecords((prev) => {
       const updated = prev.filter((r) => r.id !== id);
       localStorage.setItem("greenguard_records", JSON.stringify(updated));

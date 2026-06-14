@@ -2,11 +2,18 @@ import { useState, useRef, useEffect } from "react";
 import { Send, Trash2, HelpCircle } from "lucide-react";
 import { presetAssistantQuestions, assistantAnswers } from "../data/cropData";
 
+interface Message {
+  id: string;
+  sender: string;
+  text: string;
+  time: string;
+}
+
 let messageIdCounter = 0;
 const generateMessageId = () => `msg-${Date.now()}-${messageIdCounter++}`;
 
 export default function Assistant() {
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
       sender: "assistant",
@@ -14,9 +21,9 @@ export default function Assistant() {
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
   ]);
-  const [inputText, setInputText] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef(null);
+  const [inputText, setInputText] = useState<string>("");
+  const [isTyping, setIsTyping] = useState<boolean>(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -26,7 +33,7 @@ export default function Assistant() {
     scrollToBottom();
   }, [messages, isTyping]);
 
-  const handleSend = (text) => {
+  const handleSend = (text: string) => {
     if (!text.trim()) return;
 
     // Add User Message
@@ -46,10 +53,11 @@ export default function Assistant() {
       
       const cleanQuery = text.toLowerCase().trim();
       let responseText;
+      const answers = assistantAnswers as Record<string, string>;
 
       // Check if query matches a preset answer
-      if (assistantAnswers[cleanQuery]) {
-        responseText = assistantAnswers[cleanQuery];
+      if (answers[cleanQuery]) {
+        responseText = answers[cleanQuery];
       } else {
         // Simple keyword fallback matching
         if (cleanQuery.includes("water") || cleanQuery.includes("irrigation")) {
@@ -77,7 +85,7 @@ export default function Assistant() {
     }, 1200);
   };
 
-  const handlePresetClick = (question) => {
+  const handlePresetClick = (question: string) => {
     if (isTyping) return;
     handleSend(question);
   };
@@ -94,7 +102,7 @@ export default function Assistant() {
   };
 
   // Helper to parse message text into beautiful visual components
-  const renderMessageText = (text, sender) => {
+  const renderMessageText = (text: string, sender: string) => {
     if (sender === "user") {
       return <p className="message-line">{text}</p>;
     }

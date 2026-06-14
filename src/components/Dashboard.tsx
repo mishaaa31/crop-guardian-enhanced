@@ -1,7 +1,13 @@
 import { ShieldAlert, Sun, CloudRain, Wind, Droplet, ArrowRight, Activity, Calendar as CalendarIcon, MessageSquare, BarChart3 } from "lucide-react";
 import { weatherAlerts } from "../data/cropData";
+import { ScanRecord } from "./AppClient";
 
-export default function Dashboard({ setActiveTab, records }) {
+interface DashboardProps {
+  setActiveTab: (tab: string) => void;
+  records: ScanRecord[];
+}
+
+export default function Dashboard({ setActiveTab, records }: DashboardProps) {
   const totalScans = records.length;
   const healthyScans = records.filter(r => r.severity === "Healthy").length;
   const healthRate = totalScans > 0 ? Math.round((healthyScans / totalScans) * 100) : 100;

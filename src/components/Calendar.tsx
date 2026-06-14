@@ -5,7 +5,7 @@ import { cropGuides, cropCalendars } from "../data/cropData";
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // Crop theme classes mapping
-const CROP_THEMES = {
+const CROP_THEMES: Record<string, string> = {
   tomato: "crop-theme-tomato",
   potato: "crop-theme-potato",
   corn: "crop-theme-corn",
@@ -44,7 +44,7 @@ export default function Calendar() {
     return matchesSearch && matchesCategory && matchesSpecial;
   });
 
-  const getPhaseClass = (type) => {
+  const getPhaseClass = (type: string) => {
     switch (type) {
       case "sow":
         return "phase-sow";
